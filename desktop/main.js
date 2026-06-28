@@ -36,6 +36,7 @@ const NETEASE_LOGIN_PARTITION = 'persist:mineradio-netease-login';
 const NETEASE_LOGIN_URL = 'https://music.163.com/#/login';
 const QQ_LOGIN_PARTITION = 'persist:mineradio-qqmusic-login';
 const QQ_LOGIN_URL = 'https://y.qq.com/n/ryqq/profile';
+const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
 
 const CHROMIUM_PERFORMANCE_SWITCHES = [
   ['autoplay-policy', 'no-user-gesture-required'],
@@ -257,6 +258,36 @@ function getWindowState(win) {
 
 function getSenderWindow(event) {
   return BrowserWindow.fromWebContents(event.sender);
+}
+
+function normalizeHostName(hostname) {
+  return String(hostname || '').trim().toLowerCase().replace(/^\[|\]$/g, '');
+}
+
+function isTrustedAppNavigationUrl(value, port) {
+  try {
+    const ref = new URL(String(value || ''));
+    const host = normalizeHostName(ref.hostname);
+    const actualPort = ref.port || (ref.protocol === 'https:' ? '443' : '80');
+    return ref.protocol === 'http:'
+      && LOCAL_HOSTS.has(host)
+      && String(actualPort) === String(port || mainServerPort || process.env.PORT || 3000);
+  } catch (_) {
+    return false;
+  }
+}
+
+function attachTrustedNavigationGuards(win, port) {
+  if (!win || win.isDestroyed()) return;
+  const ensureTrustedNavigation = (event, url) => {
+    if (isTrustedAppNavigationUrl(url, port)) return;
+    event.preventDefault();
+    if (/^https?:\/\//i.test(String(url || ''))) {
+      shell.openExternal(String(url)).catch(() => {});
+    }
+  };
+  win.webContents.on('will-navigate', ensureTrustedNavigation);
+  win.webContents.on('will-redirect', ensureTrustedNavigation);
 }
 
 function focusMainWindow() {
@@ -934,7 +965,7 @@ function createDesktopLyricsWindow(payload = {}) {
       preload: path.join(__dirname, 'overlay-preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false,
+      sandbox: true,
       backgroundThrottling: false,
     },
   });
@@ -1063,7 +1094,7 @@ function createWallpaperWindow(payload = {}) {
       preload: path.join(__dirname, 'overlay-preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false,
+      sandbox: true,
       backgroundThrottling: false,
     },
   });
@@ -1347,10 +1378,11 @@ async function createWindow() {
 
   mainWindow = new BrowserWindow({
     ...initialBounds,
-    minWidth: 960,
-    minHeight: 540,
+    minWidth: 520,
+    minHeight: 340,
     show: false,
     frame: false,
+    thickFrame: true,
     fullscreen: false,
     transparent: true,
     backgroundColor: '#00000000',
@@ -1362,11 +1394,12 @@ async function createWindow() {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false,
+      sandbox: true,
       backgroundThrottling: false,
     },
   });
 
+  attachTrustedNavigationGuards(mainWindow, port);
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     shell.openExternal(url);
     return { action: 'deny' };

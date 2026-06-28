@@ -46,6 +46,8 @@ const {
 } = require('NeteaseCloudMusicApi');
 const http = require('http');
 const https = require('https');
+const dns = require('dns').promises;
+const net = require('net');
 const fs   = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -55,7 +57,7 @@ const { fileURLToPath } = require('url');
 const { analyzePodcastDjStream, analyzePodcastDjIntro } = require('./dj-analyzer');
 
 const PORT = process.env.PORT || 3000;
-const HOST = process.env.HOST || '0.0.0.0';
+const HOST = process.env.HOST || '127.0.0.1';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 const COOKIE_FILE = process.env.COOKIE_FILE || path.join(__dirname, '.cookie');
 const QQ_COOKIE_FILE = process.env.QQ_COOKIE_FILE || path.join(__dirname, '.qq-cookie');
@@ -117,6 +119,27 @@ const MIME = {
   '.jpg':  'image/jpeg',
   '.ico':  'image/x-icon',
   '.svg':  'image/svg+xml',
+};
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'no-referrer',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  'Content-Security-Policy': [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "object-src 'none'",
+    "frame-ancestors 'none'",
+    "script-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: http: https:",
+    "media-src 'self' data: blob: http: https:",
+    "font-src 'self' data:",
+    "connect-src 'self' http: https:",
+    "worker-src 'self' blob:",
+  ].join('; '),
 };
 
 // ---------- Cookie 持久化 ----------
@@ -187,18 +210,215 @@ function saveQQCookie(c) {
 }
 
 // ---------- 工具 ----------
+const LOCAL_API_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
+const TRUSTED_PROXY_HOST_SUFFIXES = [
+  'music.126.net',
+  'music.163.com',
+  'netease.com',
+  'qq.com',
+  'qqmusic.qq.com',
+  'qpic.cn',
+  'gtimg.cn',
+  'qlogo.cn',
+];
+const POST_ONLY_API_PATHS = new Set([
+  '/api/update/download',
+  '/api/update/patch',
+  '/api/login/cookie',
+  '/api/qq/login/cookie',
+  '/api/logout',
+  '/api/qq/logout',
+  '/api/song/like',
+  '/api/playlist/create',
+  '/api/playlist/add-song',
+]);
+
+function normalizeHostName(hostname) {
+  return String(hostname || '').trim().toLowerCase().replace(/^\[|\]$/g, '');
+}
+function isLocalApiOrigin(value) {
+  try {
+    const origin = new URL(String(value || ''));
+    const host = normalizeHostName(origin.hostname);
+    const port = origin.port || (origin.protocol === 'https:' ? '443' : '80');
+    return origin.protocol === 'http:' && LOCAL_API_HOSTS.has(host) && String(port) === String(PORT);
+  } catch (_) {
+    return false;
+  }
+}
+function isLocalApiUrl(value) {
+  try {
+    const ref = new URL(String(value || ''));
+    return isLocalApiOrigin(ref.origin);
+  } catch (_) {
+    return false;
+  }
+}
+function requestCorsOrigin(req) {
+  const origin = String(req.headers.origin || '').trim();
+  return origin && isLocalApiOrigin(origin) ? origin : '';
+}
+function isCrossSiteApiRequest(req) {
+  const origin = String(req.headers.origin || '').trim();
+  if (origin && !isLocalApiOrigin(origin)) return true;
+  const referer = String(req.headers.referer || '').trim();
+  if (referer && !isLocalApiUrl(referer)) return true;
+  const fetchSite = String(req.headers['sec-fetch-site'] || '').toLowerCase();
+  return !!(fetchSite && fetchSite !== 'same-origin' && fetchSite !== 'none');
+}
+function corsHeadersFor(res) {
+  const origin = res && res._mineradioCorsOrigin;
+  return origin ? {
+    'Access-Control-Allow-Origin': origin,
+    'Vary': 'Origin',
+  } : {};
+}
+function sendForbidden(res, code) {
+  sendJSON(res, { ok: false, error: code || 'FORBIDDEN' }, 403);
+}
+function proxyErrorStatus(error) {
+  const message = String(error && error.message || error || '');
+  if (/PRIVATE|LOCAL|CREDENTIALS/i.test(message)) return 403;
+  if (/INVALID|DNS|REDIRECT/i.test(message)) return 400;
+  return 502;
+}
+function sendProxyError(res, error) {
+  const message = String(error && error.message || 'PROXY_FAILED');
+  res.writeHead(proxyErrorStatus(error), {
+    ...SECURITY_HEADERS,
+    ...corsHeadersFor(res),
+    'Content-Type': 'text/plain; charset=utf-8',
+    'Cache-Control': 'no-store',
+  });
+  res.end(message);
+}
+function sendMethodNotAllowed(res, methods) {
+  res.writeHead(405, {
+    ...SECURITY_HEADERS,
+    ...corsHeadersFor(res),
+    'Content-Type': 'application/json; charset=utf-8',
+    'Allow': methods.join(', '),
+  });
+  res.end(JSON.stringify({ ok: false, error: 'METHOD_NOT_ALLOWED' }));
+}
+function handleOptions(req, res, pn) {
+  if (pn.startsWith('/api/') && isCrossSiteApiRequest(req)) {
+    sendForbidden(res, 'FORBIDDEN_CROSS_ORIGIN');
+    return true;
+  }
+  const methods = POST_ONLY_API_PATHS.has(pn) ? 'POST, OPTIONS' : 'GET, POST, OPTIONS';
+  res.writeHead(204, {
+    ...SECURITY_HEADERS,
+    ...corsHeadersFor(res),
+    'Access-Control-Allow-Methods': methods,
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Max-Age': '600',
+  });
+  res.end();
+  return true;
+}
+function enforceApiRequestBoundary(req, res, pn) {
+  if (req.method === 'OPTIONS') return handleOptions(req, res, pn);
+  if (!pn.startsWith('/api/')) return false;
+  if (isCrossSiteApiRequest(req)) {
+    sendForbidden(res, 'FORBIDDEN_CROSS_ORIGIN');
+    return true;
+  }
+  if (POST_ONLY_API_PATHS.has(pn) && req.method !== 'POST') {
+    sendMethodNotAllowed(res, ['POST']);
+    return true;
+  }
+  return false;
+}
+function resolvePublicPath(pn) {
+  const base = path.resolve(__dirname, 'public');
+  let rel = pn === '/' ? '/index.html' : pn;
+  try { rel = decodeURIComponent(rel); } catch (_) { return null; }
+  rel = String(rel || '').replace(/\\/g, '/').replace(/^\/+/, '');
+  if (!rel || rel.includes('\0')) return null;
+  const parts = rel.split('/').filter(Boolean);
+  if (!parts.length || parts.some(part => part === '.' || part === '..')) return null;
+  const target = path.resolve(base, ...parts);
+  return target === base || target.startsWith(base + path.sep) ? target : null;
+}
+function privateIpv4(address) {
+  const parts = String(address || '').split('.').map(n => Number(n));
+  if (parts.length !== 4 || parts.some(n => !Number.isInteger(n) || n < 0 || n > 255)) return true;
+  const [a, b] = parts;
+  return a === 0 || a === 10 || a === 127 ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 100 && b >= 64 && b <= 127) ||
+    (a === 198 && (b === 18 || b === 19)) ||
+    a >= 224;
+}
+function privateIpv6(address) {
+  const raw = normalizeHostName(address);
+  if (!raw || raw === '::' || raw === '::1') return true;
+  if (raw.startsWith('::ffff:')) return privateIpv4(raw.slice(7));
+  return raw.startsWith('fc') || raw.startsWith('fd') || raw.startsWith('fe80:') || raw.startsWith('ff');
+}
+function privateIp(address) {
+  const kind = net.isIP(address);
+  if (kind === 4) return privateIpv4(address);
+  if (kind === 6) return privateIpv6(address);
+  return true;
+}
+function blockedProxyHostname(hostname) {
+  const host = normalizeHostName(hostname);
+  return !host || host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local');
+}
+function trustedProxyHostname(hostname) {
+  const host = normalizeHostName(hostname);
+  return TRUSTED_PROXY_HOST_SUFFIXES.some(suffix => host === suffix || host.endsWith('.' + suffix));
+}
+async function assertProxyTargetAllowed(rawUrl) {
+  let parsed;
+  try { parsed = new URL(String(rawUrl || '')); } catch (_) {}
+  if (!parsed || !/^https?:$/.test(parsed.protocol)) throw new Error('INVALID_PROXY_URL');
+  if (parsed.username || parsed.password) throw new Error('PROXY_URL_CREDENTIALS_BLOCKED');
+  const host = normalizeHostName(parsed.hostname);
+  if (blockedProxyHostname(host)) throw new Error('PROXY_LOCAL_HOST_BLOCKED');
+  if (net.isIP(host)) {
+    if (privateIp(host)) throw new Error('PROXY_PRIVATE_ADDRESS_BLOCKED');
+    return parsed.toString();
+  }
+  if (trustedProxyHostname(host)) return parsed.toString();
+  const records = await Promise.race([
+    dns.lookup(host, { all: true, verbatim: true }),
+    new Promise((_, reject) => setTimeout(() => reject(new Error('PROXY_DNS_TIMEOUT')), 2500)),
+  ]);
+  if (!Array.isArray(records) || !records.length) throw new Error('PROXY_DNS_EMPTY');
+  if (records.some(record => privateIp(record && record.address))) throw new Error('PROXY_PRIVATE_ADDRESS_BLOCKED');
+  return parsed.toString();
+}
+async function fetchAllowedProxyTarget(rawUrl, optsForUrl, maxRedirects) {
+  let currentUrl = await assertProxyTargetAllowed(rawUrl);
+  const limit = Math.max(0, Math.min(6, Number(maxRedirects == null ? 4 : maxRedirects) || 0));
+  for (let i = 0; i <= limit; i++) {
+    const baseOpts = typeof optsForUrl === 'function' ? (optsForUrl(currentUrl) || {}) : (optsForUrl || {});
+    const resp = await fetch(currentUrl, { ...baseOpts, redirect: 'manual' });
+    if (![301, 302, 303, 307, 308].includes(resp.status)) return { resp, url: currentUrl };
+    const location = resp.headers.get('location') || '';
+    if (!location) throw new Error('PROXY_REDIRECT_LOCATION_MISSING');
+    currentUrl = await assertProxyTargetAllowed(new URL(location, currentUrl).toString());
+  }
+  throw new Error('PROXY_REDIRECT_LIMIT');
+}
 function serveStatic(res, filePath) {
   const ext = path.extname(filePath);
   fs.readFile(filePath, (err, data) => {
     if (err) { res.writeHead(404); res.end('Not Found'); return; }
-    res.writeHead(200, { 'Content-Type': MIME[ext] || 'text/plain' });
+    res.writeHead(200, { ...SECURITY_HEADERS, 'Content-Type': MIME[ext] || 'text/plain' });
     res.end(data);
   });
 }
 function sendJSON(res, data, status) {
   res.writeHead(status || 200, {
+    ...SECURITY_HEADERS,
+    ...corsHeadersFor(res),
     'Content-Type': 'application/json; charset=utf-8',
-    'Access-Control-Allow-Origin': '*',
     'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
     'Pragma': 'no-cache',
     'Expires': '0',
@@ -886,15 +1106,18 @@ function sha512Hex(buffer) {
   return crypto.createHash('sha512').update(buffer).digest('hex');
 }
 function verifyUpdateBuffer(buffer, job) {
+  const expectedSha256 = normalizeDigest(job.sha256 || '', 'sha256').toLowerCase();
+  const expectedSha512 = normalizeDigest(job.sha512 || '', 'sha512');
+  if (!expectedSha256 && !expectedSha512) {
+    throw updateError('UPDATE_DIGEST_MISSING', 'Update digest is required');
+  }
   const expectedSize = Number(job.expectedSize || job.total || 0) || 0;
   if (expectedSize > 0 && buffer.length !== expectedSize) {
     throw updateError('UPDATE_SIZE_MISMATCH', `Expected ${expectedSize} bytes, got ${buffer.length}`);
   }
-  const expectedSha256 = normalizeDigest(job.sha256 || '', 'sha256').toLowerCase();
   if (expectedSha256 && sha256Hex(buffer) !== expectedSha256) {
     throw updateError('UPDATE_SHA256_MISMATCH', 'Downloaded sha256 mismatch');
   }
-  const expectedSha512 = normalizeDigest(job.sha512 || '', 'sha512');
   if (expectedSha512) {
     const actualBase64 = sha512Base64(buffer);
     const actualHex = sha512Hex(buffer).toLowerCase();
@@ -1085,6 +1308,7 @@ function startUpdateDownloadJob(info) {
   const expectedSize = asset.size || 0;
   const sha256 = normalizeDigest(asset.sha256 || '', 'sha256').toLowerCase();
   const sha512 = normalizeDigest(asset.sha512 || '', 'sha512');
+  if (!sha256 && !sha512) return { ok: false, error: 'UPDATE_DIGEST_MISSING' };
   const cached = reuseVerifiedInstallerJob({
     fileName,
     filePath,
@@ -1340,6 +1564,9 @@ function startUpdatePatchJob(info) {
 
   const now = Date.now();
   const downloadCandidates = uniqueDownloadCandidates([downloadUrl].concat(Array.isArray(patch.downloadUrls) ? patch.downloadUrls : []));
+  const patchSha256 = normalizeDigest(patch.sha256 || '', 'sha256').toLowerCase();
+  const patchSha512 = normalizeDigest(patch.sha512 || '', 'sha512');
+  if (!patchSha256 && !patchSha512) return { ok: false, error: 'PATCH_DIGEST_MISSING' };
   const job = {
     id: 'patch-' + now.toString(36) + '-' + Math.random().toString(36).slice(2, 8),
     status: 'queued',
@@ -1354,8 +1581,8 @@ function startUpdatePatchJob(info) {
     downloadCandidates,
     releaseUrl: release.htmlUrl || '',
     expectedSize: patch.size || 0,
-    sha256: normalizeDigest(patch.sha256 || '', 'sha256').toLowerCase(),
-    sha512: normalizeDigest(patch.sha512 || '', 'sha512'),
+    sha256: patchSha256,
+    sha512: patchSha512,
     restartRequired: true,
     sourceLabel: '',
     attempt: 0,
@@ -3243,6 +3470,9 @@ async function getLoginInfo() {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost:' + PORT);
   const pn = url.pathname;
+  res._mineradioCorsOrigin = requestCorsOrigin(req);
+
+  if (enforceApiRequestBoundary(req, res, pn)) return;
 
   if (pn === '/api/app/version') {
     sendJSON(res, {
@@ -3730,12 +3960,13 @@ const server = http.createServer(async (req, res) => {
         sendJSON(res, { error: 'Invalid audio url' }, 400);
         return;
       }
+      const safeAudioUrl = await assertProxyTargetAllowed(audioUrl);
       console.log('[PodcastDjBeatmap] start', Math.round(durationSec || 0) + 's');
       const started = Date.now();
       const introSec = Math.max(0, Number(url.searchParams.get('intro') || 0) || 0);
       const map = introSec
-        ? await analyzePodcastDjIntro(audioUrl, { durationSec, introSec, userAgent: UA })
-        : await analyzePodcastDjStream(audioUrl, { durationSec, userAgent: UA });
+        ? await analyzePodcastDjIntro(safeAudioUrl, { durationSec, introSec, userAgent: UA })
+        : await analyzePodcastDjStream(safeAudioUrl, { durationSec, userAgent: UA });
       console.log('[PodcastDjBeatmap] done beats:', map.visualBeatCount || 0, 'ms:', Date.now() - started, 'decode:', map.decode || {});
       sendJSON(res, { ok: true, map });
     } catch (err) {
@@ -4137,16 +4368,18 @@ const server = http.createServer(async (req, res) => {
       const coverUrl = url.searchParams.get('url');
       // URL 校验: 必须是 http(s) 开头, 否则直接 404 (不要让 fetch 抛错)
       if (!coverUrl || !/^https?:\/\//i.test(coverUrl)) {
-        res.writeHead(400, { 'Access-Control-Allow-Origin': '*' });
+        res.writeHead(400, { ...SECURITY_HEADERS, ...corsHeadersFor(res) });
         res.end('Invalid cover url');
         return;
       }
-      const resp = await fetch(coverUrl, { headers: { 'User-Agent': UA, 'Referer': 'https://music.163.com/' } });
+      const proxied = await fetchAllowedProxyTarget(coverUrl, { headers: { 'User-Agent': UA, 'Referer': 'https://music.163.com/' } });
+      const resp = proxied.resp;
       const ct  = resp.headers.get('content-type') || 'image/jpeg';
       const cl  = resp.headers.get('content-length');
       const hdr = {
+        ...SECURITY_HEADERS,
+        ...corsHeadersFor(res),
         'Content-Type': ct,
-        'Access-Control-Allow-Origin': '*',
         'Cross-Origin-Resource-Policy': 'cross-origin',
         'Cache-Control': 'public, max-age=86400',
       };
@@ -4155,7 +4388,7 @@ const server = http.createServer(async (req, res) => {
       const reader = resp.body.getReader();
       while (true) { const c = await reader.read(); if (c.done) break; res.write(c.value); }
       res.end();
-    } catch (err) { console.error('[Cover]', err); res.writeHead(500); res.end(); }
+    } catch (err) { console.error('[Cover]', err); sendProxyError(res, err); }
     return;
   }
 
@@ -4163,13 +4396,14 @@ const server = http.createServer(async (req, res) => {
   if (pn === '/api/audio') {
     try {
       const audioUrl = url.searchParams.get('url');
-      if (!audioUrl) { res.writeHead(400); res.end('Missing url'); return; }
+      if (!audioUrl) { res.writeHead(400, SECURITY_HEADERS); res.end('Missing url'); return; }
       const range = req.headers.range || '';
-      const hdr = audioProxyHeadersFor(audioUrl, range);
-      const up = await fetch(audioUrl, { headers: hdr });
+      const proxied = await fetchAllowedProxyTarget(audioUrl, (targetUrl) => ({ headers: audioProxyHeadersFor(targetUrl, range) }));
+      const up = proxied.resp;
       const out = {
-        'Content-Type': audioContentTypeForUrl(audioUrl, up.headers.get('content-type')),
-        'Access-Control-Allow-Origin': '*',
+        ...SECURITY_HEADERS,
+        ...corsHeadersFor(res),
+        'Content-Type': audioContentTypeForUrl(proxied.url, up.headers.get('content-type')),
         'Accept-Ranges': 'bytes',
       };
       const cl = up.headers.get('content-length'); if (cl) out['Content-Length'] = cl;
@@ -4178,7 +4412,7 @@ const server = http.createServer(async (req, res) => {
       const reader = up.body.getReader();
       while (true) { const c = await reader.read(); if (c.done) break; res.write(c.value); }
       res.end();
-    } catch (err) { console.error('[Audio]', err); res.writeHead(500); res.end(); }
+    } catch (err) { console.error('[Audio]', err); sendProxyError(res, err); }
     return;
   }
 
@@ -4189,7 +4423,8 @@ const server = http.createServer(async (req, res) => {
   }
 
   let filePath = pn === '/' ? '/index.html' : pn;
-  filePath = path.join(__dirname, 'public', filePath);
+  filePath = resolvePublicPath(filePath);
+  if (!filePath) { res.writeHead(404); res.end('Not Found'); return; }
   serveStatic(res, filePath);
 });
 

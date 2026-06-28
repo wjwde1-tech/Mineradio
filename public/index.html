@@ -38,9 +38,11 @@ body::after,#desktop-window-shell::after{content:none}
 body.desktop-shell{background:transparent}
 body.desktop-shell #desktop-window-shell{display:block;position:fixed;inset:0;overflow:hidden;border-radius:34px;clip-path:inset(0 round 34px);background:transparent;box-shadow:0 24px 80px rgba(0,0,0,.46);transform:translateZ(0)}
 body.desktop-shell.desktop-maximized #desktop-window-shell,body.desktop-shell.desktop-fullscreen #desktop-window-shell,html:fullscreen body.desktop-shell #desktop-window-shell{border-radius:0!important;clip-path:none!important;box-shadow:none!important}
-body.desktop-shell #desktop-titlebar{position:fixed;z-index:500;top:0;left:0;right:0;height:44px;padding:0 12px 0 18px;display:flex;align-items:center;justify-content:space-between;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;-webkit-app-region:drag;pointer-events:none}
+body.desktop-shell #desktop-titlebar{position:fixed;z-index:500;top:0;left:0;right:0;height:46px;padding:0 12px 0 18px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,rgba(6,9,12,.16),rgba(6,9,12,.03) 68%,rgba(6,9,12,0));backdrop-filter:none;-webkit-backdrop-filter:none;-webkit-app-region:drag;pointer-events:auto}
+body.desktop-shell #desktop-titlebar::before{content:'';position:absolute;left:0;right:0;top:0;height:46px;background:rgba(8,12,14,.001);-webkit-app-region:drag;pointer-events:none}
 body.desktop-shell #desktop-titlebar::after{content:none}
-.desktop-drag-region{height:100%;flex:1;display:flex;align-items:center;gap:9px;min-width:0;color:rgba(224,250,255,.74);font-size:12px;font-weight:600;letter-spacing:0;text-transform:uppercase;-webkit-app-region:drag;pointer-events:auto}
+.desktop-drag-region{position:relative;height:100%;flex:1;display:flex;align-items:center;gap:9px;min-width:140px;color:rgba(224,250,255,.74);font-size:12px;font-weight:600;letter-spacing:0;text-transform:uppercase;-webkit-app-region:drag;pointer-events:auto}
+.desktop-drag-region::before{content:'';position:absolute;left:0;right:8px;top:5px;bottom:5px;border-radius:12px;background:rgba(255,255,255,.001);-webkit-app-region:drag;pointer-events:none}
 .desktop-app-mark{display:none}
 .desktop-app-title{display:none}
 .desktop-window-controls{display:flex;align-items:center;gap:6px;padding:0;border-radius:0;background:transparent;box-shadow:none;-webkit-app-region:no-drag;pointer-events:auto}
@@ -722,6 +724,69 @@ body.diy-mode #controls{
     width:100%;
   }
 }
+body.viewport-split #search-area{
+  width:min(520px,calc(100vw - 20px));
+  left:50%;
+  transform:translateX(calc(-50% + var(--search-offset)));
+}
+body.viewport-split #search-area.peek{
+  top:14px;
+}
+body.viewport-split #top-right{
+  top:14px;
+  right:12px;
+  gap:8px;
+}
+body.viewport-split #fx-panel,
+body.viewport-split #playlist-panel{
+  left:12px;
+  right:12px;
+  width:auto;
+  top:64px;
+  bottom:108px;
+  max-height:none;
+}
+body.viewport-split #bottom-bar,
+body.viewport-split #bottom-bar.stage-mode,
+body.viewport-split.simple-mode #bottom-bar,
+body.viewport-split.diy-mode #bottom-bar,
+body.viewport-split.diy-mode #bottom-bar.stage-mode{
+  width:calc(100vw - 16px);
+  left:50%;
+  bottom:8px;
+  padding:8px 10px 10px;
+  border-radius:22px;
+}
+body.viewport-split #controls,
+body.viewport-split.simple-mode #controls,
+body.viewport-split.diy-mode #controls{
+  grid-template-columns:minmax(0,1fr);
+  gap:8px;
+}
+body.viewport-split .control-cluster.actions,
+body.viewport-split .control-cluster.transport,
+body.viewport-split .control-cluster.modes{
+  justify-content:center;
+  width:100%;
+}
+body.viewport-split .control-track{
+  min-width:0;
+}
+body.viewport-split .control-cover,
+body.viewport-split #time-display,
+body.viewport-split #quality-control,
+body.viewport-split .fullscreen-toggle-btn{
+  display:none!important;
+}
+body.viewport-split .control-meta{
+  max-width:min(220px,100%);
+}
+body.viewport-split #empty-home{
+  width:calc(100vw - 20px);
+}
+body.viewport-split .empty-home-shell{
+  grid-template-columns:1fr;
+}
 body.immersive-mode #desktop-titlebar,
 body.immersive-mode #search-area,
 body.immersive-mode #top-right,
@@ -1117,6 +1182,8 @@ body.desktop-shell.diy-mode #bottom-bar.stage-mode{left:50%;width:min(1080px,cal
 .fx-reset-one{width:24px;height:24px;border:1px solid rgba(255,255,255,.09);border-radius:50%;background:rgba(255,255,255,.035);color:rgba(255,255,255,.46);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:color .2s,background .2s,border-color .2s,transform .2s}
 .fx-reset-one:hover{color:#eafffb;background:rgba(0,245,212,.085);border-color:rgba(0,245,212,.26);transform:rotate(-18deg) scale(1.04)}
 .fx-reset-one svg{width:13px;height:13px;display:block}
+.lyric-reset-row{display:flex;justify-content:flex-end;margin:8px 0 2px}
+.lyric-reset-row .fx-mini-btn{min-width:88px}
 .lyric-color-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:8px 0 10px;padding:9px;border-radius:12px;border:1px solid rgba(255,255,255,.055);background:rgba(255,255,255,.024)}
 .lyric-swatch{height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:var(--swatch,#a9b8c8);cursor:pointer;position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,.20),0 8px 18px rgba(0,0,0,.18);transition:transform .18s,border-color .18s,box-shadow .18s}
 .lyric-swatch:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.34)}
@@ -2132,11 +2199,12 @@ html.control-glass-svg-ok #visual-guide-btn:hover{
       <div class="fx-slider"><label>字重</label><input id="fx-lyricweight" type="range" min="500" max="900" step="50"><output></output></div>
       <div class="fx-section-label">歌词布局</div>
       <div class="fx-slider"><label>歌词大小</label><input id="fx-lyricscale" type="range" min="0.35" max="1.65" step="0.01"><output></output></div>
-      <div class="fx-slider"><label>水平位置</label><input id="fx-lyricx" type="range" min="-2.0" max="2.0" step="0.01"><output></output></div>
-      <div class="fx-slider"><label>垂直位置</label><input id="fx-lyricy" type="range" min="-1.2" max="1.35" step="0.01"><output></output></div>
-      <div class="fx-slider"><label>景深位置</label><input id="fx-lyricz" type="range" min="-1.6" max="1.6" step="0.01"><output></output></div>
+      <div class="fx-slider"><label>水平位置</label><input id="fx-lyricx" type="range" min="-3.2" max="3.2" step="0.01"><output></output></div>
+      <div class="fx-slider"><label>垂直位置</label><input id="fx-lyricy" type="range" min="-2.0" max="2.0" step="0.01"><output></output></div>
+      <div class="fx-slider"><label>景深位置</label><input id="fx-lyricz" type="range" min="-2.4" max="2.4" step="0.01"><output></output></div>
       <div class="fx-slider"><label>上下角度</label><input id="fx-lyrictiltx" type="range" min="-42" max="42" step="1"><output></output></div>
       <div class="fx-slider"><label>左右角度</label><input id="fx-lyrictilty" type="range" min="-42" max="42" step="1"><output></output></div>
+      <div class="lyric-reset-row"><button type="button" class="fx-mini-btn" onclick="resetStageLyricTransform()">歌词回正</button></div>
     </div>
   </div>
 
@@ -2151,6 +2219,7 @@ html.control-glass-svg-ok #visual-guide-btn:hover{
         <div class="fx-toggle" id="t-lyricGlow" onclick="toggleFx('lyricGlow')"><span>歌词溢光</span><span class="dot"></span></div>
         <div class="fx-toggle" id="t-lyricGlowBeat" onclick="toggleFx('lyricGlowBeat')"><span>鼓点溢光</span><span class="dot"></span></div>
         <div class="fx-toggle" id="t-lyricGlowParticles" onclick="toggleFx('lyricGlowParticles')"><span>歌词光粒</span><span class="dot"></span></div>
+        <div class="fx-toggle" id="t-lyricIndependentMotion" onclick="toggleFx('lyricIndependentMotion')"><span>歌词独立运动</span><span class="dot"></span></div>
         <div class="fx-toggle" id="t-lyricCameraLock" onclick="toggleFx('lyricCameraLock')"><span>歌词镜头绑定</span><span class="dot"></span></div>
         <div class="fx-toggle" id="t-bloom" onclick="toggleFx('bloom')"><span>粒子溢光</span><span class="dot"></span></div>
         <div class="fx-toggle" id="t-edge" onclick="toggleFx('edge')"><span>轮廓高亮</span><span class="dot"></span></div>
@@ -2809,6 +2878,7 @@ var PLAYLIST_DETAIL_INITIAL_RENDER = 64;
 var PLAYLIST_DETAIL_BATCH_SIZE = 48;
 var smoothWheelScrollBound = false;
 var coverProcessToken = 0, aiDepthPipeline = null, aiDepthReady = false, aiDepthBusy = false, aiDepthFailUntil = 0;
+var AI_DEPTH_UNAVAILABLE_REASON = '当前版本已禁用远程 AI 深度模型加载，等待后续随安装包内置后再开放。';
 var coverDepthCache = Object.create(null), coverDepthCacheKeys = [];
 var aiDepthLastRunAt = 0, aiDepthMinGapMs = 18000;
 var updatePreviewState = {
@@ -3244,6 +3314,7 @@ var fxDefaults = {
   floatLayer: false, cinema: true, edge: false, aiDepth: false, bloom: false, lyricGlow: true,
   lyricGlowBeat: true,
   lyricGlowParticles: false,
+  lyricIndependentMotion: false,
   lyricCameraLock: false,
   particleLyrics: true,    // v7.2: 粒子歌词
   backCover: false,        // 旧的封面背面粒子层关闭；浮空粒子层会跟随封面翻转
@@ -3290,6 +3361,7 @@ var PACKAGED_DEFAULT_FX_SNAPSHOT = Object.freeze({
   lyricOffsetZ: 0,
   lyricTiltX: 0,
   lyricTiltY: 0,
+  lyricIndependentMotion: false,
   lyricCameraLock: false,
   lyricColorMode: 'auto',
   lyricColor: '#a9b8c8',
@@ -5010,6 +5082,11 @@ function clearCenteredViewOffsets() {
     particleSpin.vx = 0;
     particleSpin.vy = 0;
   }
+  if (typeof particlePan !== 'undefined') {
+    particlePan.targetX = 0;
+    particlePan.visualX = 0;
+    particlePan.vx = 0;
+  }
   if (typeof pinchState !== 'undefined') pinchState.active = false;
   if (typeof particlePointerSpin !== 'undefined') particlePointerSpin.active = false;
   if (typeof resetParticleRotationTarget === 'function') resetParticleRotationTarget(false);
@@ -5499,6 +5576,19 @@ syncCursorAutoHideMode();
 var mouseWorld = new THREE.Vector3(-999, -999, 0);
 var mouseActive = false;
 var mouseDownAt = { x:0, y:0, t:0, hadDrag:false };
+var particleModifierKeys = { ctrl:false };
+var stageLyricPointerDrag = {
+  active:false,
+  plane:new THREE.Plane(),
+  worldHit:new THREE.Vector3(),
+  lastHit:new THREE.Vector3(),
+  anchorQuat:new THREE.Quaternion(),
+  right:new THREE.Vector3(),
+  up:new THREE.Vector3(),
+  normal:new THREE.Vector3(),
+  lastClientX:0,
+  lastClientY:0
+};
 var particlePointerSpin = { active:false, lastX:0, lastY:0, lastT:0 };
 var particlePointerRay = new THREE.Raycaster();
 var particlePointerNdc = new THREE.Vector2();
@@ -5551,6 +5641,66 @@ function queueParticlePointerFrame(clientX, clientY) {
   particlePointerFrame.ndcY = my;
   particlePointerFrame.dirty = true;
 }
+function stageLyricTextMesh() {
+  return stageLyrics && stageLyrics.current && stageLyrics.current.userData && stageLyrics.current.userData.lyric
+    ? stageLyrics.current.userData.lyric.textMesh
+    : null;
+}
+function stageLyricRaycasterFromEvent(e) {
+  if (!e) return null;
+  var mx = (e.clientX / innerWidth) * 2 - 1;
+  var my = -(e.clientY / innerHeight) * 2 + 1;
+  var rc = new THREE.Raycaster();
+  rc.setFromCamera(new THREE.Vector2(mx, my), camera);
+  return rc;
+}
+function hitStageLyricPointer(e) {
+  if (!fx || !fx.lyricIndependentMotion || !stageLyrics || !stageLyrics.current || !camera) return null;
+  var textMesh = stageLyricTextMesh();
+  if (!textMesh) return null;
+  var rc = stageLyricRaycasterFromEvent(e);
+  if (!rc) return null;
+  var hits = rc.intersectObject(textMesh, false);
+  return hits && hits.length ? hits[0] : null;
+}
+function syncStageLyricRangeUi() {
+  setRange('fx-lyricscale', fx.lyricScale);
+  setRange('fx-lyricx', fx.lyricOffsetX);
+  setRange('fx-lyricy', fx.lyricOffsetY);
+  setRange('fx-lyricz', fx.lyricOffsetZ);
+  setRange('fx-lyrictiltx', fx.lyricTiltX);
+  setRange('fx-lyrictilty', fx.lyricTiltY);
+}
+function resetStageLyricTransform() {
+  fx.lyricScale = 1;
+  fx.lyricOffsetX = 0;
+  fx.lyricOffsetY = 0;
+  fx.lyricOffsetZ = 0;
+  fx.lyricTiltX = 0;
+  fx.lyricTiltY = 0;
+  syncStageLyricRangeUi();
+  saveLyricLayout();
+  if (typeof requestStageLyricCameraSnap === 'function' && fx.lyricCameraLock) requestStageLyricCameraSnap(8);
+  showToast('歌词已回正');
+}
+function beginStageLyricPointerDrag(e, hit) {
+  if (!e || !hit || !hit.point || !camera) return false;
+  stageLyricPointerDrag.active = true;
+  stageLyricPointerDrag.lastHit.copy(hit.point);
+  stageLyrics.group.updateMatrixWorld(true);
+  stageLyrics.group.getWorldQuaternion(stageLyricPointerDrag.anchorQuat);
+  stageLyricPointerDrag.right.set(1, 0, 0).applyQuaternion(stageLyricPointerDrag.anchorQuat).normalize();
+  stageLyricPointerDrag.up.set(0, 1, 0).applyQuaternion(stageLyricPointerDrag.anchorQuat).normalize();
+  stageLyricPointerDrag.normal.set(0, 0, 1).applyQuaternion(stageLyricPointerDrag.anchorQuat).normalize();
+  stageLyricPointerDrag.plane.setFromNormalAndCoplanarPoint(stageLyricPointerDrag.normal, hit.point);
+  stageLyricPointerDrag.lastClientX = e.clientX;
+  stageLyricPointerDrag.lastClientY = e.clientY;
+  stageLyricPointerDrag.screenScaleX = 4.8 / Math.max(420, innerWidth || window.innerWidth || 1);
+  stageLyricPointerDrag.screenScaleY = 3.2 / Math.max(320, innerHeight || window.innerHeight || 1);
+  mouseDownAt.x = e.clientX; mouseDownAt.y = e.clientY;
+  mouseDownAt.t = performance.now(); mouseDownAt.hadDrag = false;
+  return true;
+}
 
 function updateParticlePointerFrame() {
   if (!particlePointerFrame.dirty) return;
@@ -5568,6 +5718,12 @@ function updateParticlePointerFrame() {
 function beginParticlePointerDrag(e) {
   if (e.button === 2) return;
   if (isPointerOverUi(e)) return;
+  var lyricHit = hitStageLyricPointer(e);
+  if (lyricHit) {
+    markRenderInteraction('lyric-drag', 1200);
+    beginStageLyricPointerDrag(e, lyricHit);
+    return;
+  }
   markRenderInteraction('canvas-drag', 1200);
   idleGuidePointerDown(e);
   orbit.rotating = true; orbit.last.x = e.clientX; orbit.last.y = e.clientY;
@@ -5579,6 +5735,23 @@ function beginParticlePointerDrag(e) {
   mouseDownAt.x = e.clientX; mouseDownAt.y = e.clientY;
   mouseDownAt.t = performance.now(); mouseDownAt.hadDrag = false;
 }
+function syncParticleModifierKeys(e, isDown) {
+  var code = String((e && e.code) || '');
+  if (code === 'ControlLeft' || code === 'ControlRight') {
+    particleModifierKeys.ctrl = !!isDown;
+  } else if (e && typeof e.ctrlKey === 'boolean') {
+    particleModifierKeys.ctrl = !!e.ctrlKey;
+  }
+}
+document.addEventListener('keydown', function(e){
+  syncParticleModifierKeys(e, true);
+}, true);
+document.addEventListener('keyup', function(e){
+  syncParticleModifierKeys(e, false);
+}, true);
+window.addEventListener('blur', function(){
+  particleModifierKeys.ctrl = false;
+});
 renderer.domElement.addEventListener('mousedown', function(e){
   beginParticlePointerDrag(e);
 });
@@ -5606,6 +5779,31 @@ window.addEventListener('mousemove', function(e){
     return;
   }
   if (isPointerOverUi(e) && !orbit.rotating) { mouseActive = false; return; }
+  if (stageLyricPointerDrag.active) {
+    markRenderInteraction('lyric-drag', 900);
+    var lyricDx = e.clientX - stageLyricPointerDrag.lastClientX;
+    var lyricDy = e.clientY - stageLyricPointerDrag.lastClientY;
+    if (e.shiftKey) {
+      fx.lyricOffsetZ = clampRange(fx.lyricOffsetZ - lyricDy * 0.01, LYRIC_OFFSET_Z_MIN, LYRIC_OFFSET_Z_MAX);
+      setRange('fx-lyricz', fx.lyricOffsetZ);
+    } else {
+      var lyricScreenScaleX = stageLyricPointerDrag.screenScaleX || (4.8 / Math.max(420, innerWidth || window.innerWidth || 1));
+      var lyricScreenScaleY = stageLyricPointerDrag.screenScaleY || (3.2 / Math.max(320, innerHeight || window.innerHeight || 1));
+      fx.lyricOffsetX = clampRange(fx.lyricOffsetX + lyricDx * lyricScreenScaleX, LYRIC_OFFSET_X_MIN, LYRIC_OFFSET_X_MAX);
+      fx.lyricOffsetY = clampRange(fx.lyricOffsetY - lyricDy * lyricScreenScaleY, LYRIC_OFFSET_Y_MIN, LYRIC_OFFSET_Y_MAX);
+      setRange('fx-lyricx', fx.lyricOffsetX);
+      setRange('fx-lyricy', fx.lyricOffsetY);
+    }
+    stageLyricPointerDrag.lastClientX = e.clientX;
+    stageLyricPointerDrag.lastClientY = e.clientY;
+    var totalLx = e.clientX - mouseDownAt.x, totalLy = e.clientY - mouseDownAt.y;
+    if (Math.sqrt(totalLx*totalLx + totalLy*totalLy) > CLICK_THRESHOLD) mouseDownAt.hadDrag = true;
+    if ((Math.abs(lyricDx) + Math.abs(lyricDy)) > 0.5) {
+      particlePointerFrame.dirty = false;
+    }
+    queueParticlePointerFrame(e.clientX, e.clientY);
+    return;
+  }
   if (orbit.rotating) {
     markRenderInteraction('canvas-drag', 900);
     unlockCenteredView();
@@ -5613,7 +5811,11 @@ window.addEventListener('mousemove', function(e){
     if (particlePointerSpin.active) {
       var nowSpin = performance.now();
       var spinDt = Math.max(1 / 120, Math.min(0.08, (nowSpin - particlePointerSpin.lastT) / 1000 || 1 / 60));
-      applyParticleSpinDrag(dx, dy, spinDt);
+      if (particleModifierKeys.ctrl || e.ctrlKey) {
+        applyParticlePanDrag(dx, spinDt);
+      } else {
+        applyParticleSpinDrag(dx, dy, spinDt);
+      }
       particlePointerSpin.lastX = e.clientX;
       particlePointerSpin.lastY = e.clientY;
       particlePointerSpin.lastT = nowSpin;
@@ -5627,11 +5829,16 @@ window.addEventListener('mousemove', function(e){
   queueParticlePointerFrame(e.clientX, e.clientY);
 });
 window.addEventListener('mouseup', function(){
+  if (stageLyricPointerDrag.active) {
+    stageLyricPointerDrag.active = false;
+    saveLyricLayout();
+  }
   orbit.rotating = false;
   particlePointerSpin.active = false;
   idleGuidePointerUp();
 });
 renderer.domElement.addEventListener('mouseleave', function(){
+  if (stageLyricPointerDrag.active) stageLyricPointerDrag.active = false;
   particlePointerFrame.dirty = false;
   mouseWorld.set(-999, -999, 0);
   mouseActive = false;
@@ -5639,6 +5846,15 @@ renderer.domElement.addEventListener('mouseleave', function(){
 });
 renderer.domElement.addEventListener('wheel', function(e){
   if (isPointerOverUi(e)) return;
+  var lyricWheelHit = hitStageLyricPointer(e);
+  if (lyricWheelHit) {
+    e.preventDefault();
+    markRenderInteraction('lyric-wheel', 900);
+    fx.lyricScale = clampRange((Number(fx.lyricScale) || 1) + (e.deltaY < 0 ? 0.04 : -0.04), 0.35, 1.65);
+    setRange('fx-lyricscale', fx.lyricScale);
+    saveLyricLayout();
+    return;
+  }
   e.preventDefault();
   markRenderInteraction('canvas-wheel', 900);
   if (freeCamera && freeCamera.active) {
@@ -5659,6 +5875,11 @@ renderer.domElement.addEventListener('wheel', function(e){
 // 双击屏幕回正 — 不命中卡片时
 renderer.domElement.addEventListener('dblclick', function(e){
   if (isPointerOverUi(e)) return;
+  var lyricDblHit = hitStageLyricPointer(e);
+  if (lyricDblHit) {
+    resetStageLyricTransform();
+    return;
+  }
   if (freeCamera && freeCamera.locked) {
     resetFreeCameraToDefault();
     resetSkullPresetView(false, { smooth:true, keepLyricLock:true });
@@ -7212,6 +7433,10 @@ var stageLyrics = {
   glowFollowX: 0,
   glowFollowY: 0,
   glowFollowRoll: 0,
+  independentAnchorPos: null,
+  independentAnchorQuat: null,
+  independentAnchorValid: false,
+  independentLastMode: false,
   palette: {
     primary: '#d6f8ff',
     secondary: '#9cffdf',
@@ -7247,7 +7472,15 @@ var lyricTiltEuler = new THREE.Euler(0, 0, 0, 'YXZ');
 var lyricBaseQuat = new THREE.Quaternion();
 var lyricTiltQuat = new THREE.Quaternion();
 var lyricTargetQuat = new THREE.Quaternion();
+var lyricIndependentAnchorPos = new THREE.Vector3();
+var lyricIndependentAnchorQuat = new THREE.Quaternion();
 var LYRIC_CAMERA_LOCK_MAX_SCALE = 0.80;
+var LYRIC_OFFSET_X_MIN = -3.2;
+var LYRIC_OFFSET_X_MAX = 3.2;
+var LYRIC_OFFSET_Y_MIN = -2.0;
+var LYRIC_OFFSET_Y_MAX = 2.0;
+var LYRIC_OFFSET_Z_MIN = -2.4;
+var LYRIC_OFFSET_Z_MAX = 2.4;
 function setStageLyricViewBasisFromCameraOrQuaternion(fallbackQuat) {
   if (fallbackQuat) {
     lyricCameraDir.set(0, 0, 1).applyQuaternion(fallbackQuat);
@@ -7276,6 +7509,33 @@ function stageLyricTargetQuaternion(baseQuat, tiltX, tiltY) {
   lyricTiltEuler.set((tiltX || 0) * Math.PI / 180, (tiltY || 0) * Math.PI / 180, 0, 'YXZ');
   lyricTiltQuat.setFromEuler(lyricTiltEuler);
   return lyricTargetQuat.copy(baseQuat || lyricBaseQuat).multiply(lyricTiltQuat);
+}
+function resetStageLyricIndependentAnchor() {
+  stageLyrics.independentAnchorValid = false;
+  stageLyrics.independentAnchorPos = null;
+  stageLyrics.independentAnchorQuat = null;
+}
+function ensureStageLyricIndependentAnchor() {
+  if (stageLyrics.independentAnchorValid && stageLyrics.independentAnchorPos && stageLyrics.independentAnchorQuat) {
+    lyricIndependentAnchorPos.copy(stageLyrics.independentAnchorPos);
+    lyricIndependentAnchorQuat.copy(stageLyrics.independentAnchorQuat);
+    return;
+  }
+  if (stageLyrics.group) {
+    stageLyrics.group.updateMatrixWorld(true);
+    stageLyrics.group.getWorldPosition(lyricIndependentAnchorPos);
+    stageLyrics.group.getWorldQuaternion(lyricIndependentAnchorQuat);
+  } else if (particles) {
+    particles.updateMatrixWorld(true);
+    particles.getWorldPosition(lyricIndependentAnchorPos);
+    particles.getWorldQuaternion(lyricIndependentAnchorQuat);
+  } else {
+    lyricIndependentAnchorPos.set(0, 0, 0);
+    lyricIndependentAnchorQuat.identity();
+  }
+  stageLyrics.independentAnchorPos = lyricIndependentAnchorPos.clone();
+  stageLyrics.independentAnchorQuat = lyricIndependentAnchorQuat.clone();
+  stageLyrics.independentAnchorValid = true;
 }
 function getStageLyricLockBounds() {
   var maxW = 0, maxH = 0;
@@ -7562,11 +7822,12 @@ function readSavedLyricLayout() {
       bloomStrength: clampRange(Number(raw.bloomStrength) || fxDefaults.bloomStrength, 0, 1.6),
       lyricGlowStrength: clampRange(Number(raw.lyricGlowStrength) || fxDefaults.lyricGlowStrength, 0, 0.85),
       lyricScale: clampRange(Number(raw.lyricScale) || 1, 0.35, 1.65),
-      lyricOffsetX: clampRange(Number(raw.lyricOffsetX) || 0, -2.0, 2.0),
-      lyricOffsetY: clampRange(Number(raw.lyricOffsetY) || 0, -1.2, 1.35),
-      lyricOffsetZ: clampRange(Number(raw.lyricOffsetZ) || 0, -1.6, 1.6),
+      lyricOffsetX: clampRange(Number(raw.lyricOffsetX) || 0, LYRIC_OFFSET_X_MIN, LYRIC_OFFSET_X_MAX),
+      lyricOffsetY: clampRange(Number(raw.lyricOffsetY) || 0, LYRIC_OFFSET_Y_MIN, LYRIC_OFFSET_Y_MAX),
+      lyricOffsetZ: clampRange(Number(raw.lyricOffsetZ) || 0, LYRIC_OFFSET_Z_MIN, LYRIC_OFFSET_Z_MAX),
       lyricTiltX: clampRange(Number(raw.lyricTiltX) || 0, -42, 42),
       lyricTiltY: clampRange(Number(raw.lyricTiltY) || 0, -42, 42),
+      lyricIndependentMotion: !!raw.lyricIndependentMotion,
       lyricCameraLock: !!raw.lyricCameraLock,
       lyricColorMode: raw.lyricColorMode === 'custom' ? 'custom' : 'auto',
       lyricColor: normalizeHexColor(raw.lyricColor || '#a9b8c8'),
@@ -7652,11 +7913,12 @@ function saveLyricLayout() {
       bloomStrength: clampRange(Number(fx.bloomStrength) || fxDefaults.bloomStrength, 0, 1.6),
       lyricGlowStrength: clampRange(Number(fx.lyricGlowStrength) || fxDefaults.lyricGlowStrength, 0, 0.85),
       lyricScale: clampRange(Number(fx.lyricScale) || 1, 0.35, 1.65),
-      lyricOffsetX: clampRange(Number(fx.lyricOffsetX) || 0, -2.0, 2.0),
-      lyricOffsetY: clampRange(Number(fx.lyricOffsetY) || 0, -1.2, 1.35),
-      lyricOffsetZ: clampRange(Number(fx.lyricOffsetZ) || 0, -1.6, 1.6),
+      lyricOffsetX: clampRange(Number(fx.lyricOffsetX) || 0, LYRIC_OFFSET_X_MIN, LYRIC_OFFSET_X_MAX),
+      lyricOffsetY: clampRange(Number(fx.lyricOffsetY) || 0, LYRIC_OFFSET_Y_MIN, LYRIC_OFFSET_Y_MAX),
+      lyricOffsetZ: clampRange(Number(fx.lyricOffsetZ) || 0, LYRIC_OFFSET_Z_MIN, LYRIC_OFFSET_Z_MAX),
       lyricTiltX: clampRange(Number(fx.lyricTiltX) || 0, -42, 42),
       lyricTiltY: clampRange(Number(fx.lyricTiltY) || 0, -42, 42),
+      lyricIndependentMotion: !!fx.lyricIndependentMotion,
       lyricCameraLock: !!fx.lyricCameraLock,
       lyricColorMode: fx.lyricColorMode === 'custom' ? 'custom' : 'auto',
       lyricColor: normalizeHexColor(fx.lyricColor || '#a9b8c8'),
@@ -8985,6 +9247,7 @@ function updateStageLyrics3D(dt) {
   if (!isFinite(stageLyrics.glowFollowX)) stageLyrics.glowFollowX = 0;
   if (!isFinite(stageLyrics.glowFollowY)) stageLyrics.glowFollowY = 0;
   if (!isFinite(stageLyrics.glowFollowRoll)) stageLyrics.glowFollowRoll = 0;
+  if (stageLyrics.independentLastMode !== !!fx.lyricIndependentMotion) stageLyrics.independentLastMode = !!fx.lyricIndependentMotion;
   var t = uniforms.uTime.value;
   var lyricGlowStrength = fx.lyricGlow ? Math.min(0.85, Math.max(0, fx.lyricGlowStrength)) : 0;
   var glowDrive = Math.min(1.7, Math.max(0, lyricGlowStrength / 0.50));
@@ -9015,9 +9278,9 @@ function updateStageLyrics3D(dt) {
   stageLyrics.glowFollowY *= 0.92;
   stageLyrics.glowFollowRoll *= 0.90;
   var layoutScale = clampRange(Number(fx.lyricScale) || 1, 0.35, 1.65);
-  var layoutX = clampRange(Number(fx.lyricOffsetX) || 0, -2.0, 2.0);
-  var layoutY = clampRange(Number(fx.lyricOffsetY) || 0, -1.2, 1.35);
-  var layoutZ = clampRange(Number(fx.lyricOffsetZ) || 0, -1.6, 1.6);
+  var layoutX = clampRange(Number(fx.lyricOffsetX) || 0, LYRIC_OFFSET_X_MIN, LYRIC_OFFSET_X_MAX);
+  var layoutY = clampRange(Number(fx.lyricOffsetY) || 0, LYRIC_OFFSET_Y_MIN, LYRIC_OFFSET_Y_MAX);
+  var layoutZ = clampRange(Number(fx.lyricOffsetZ) || 0, LYRIC_OFFSET_Z_MIN, LYRIC_OFFSET_Z_MAX);
   var layoutTiltX = clampRange(Number(fx.lyricTiltX) || 0, -42, 42);
   var layoutTiltY = clampRange(Number(fx.lyricTiltY) || 0, -42, 42);
   var skullMouthLyrics = !!(camera && fx && fx.preset === SKULL_PRESET_INDEX && skullParticleGroup && skullParticleGroup.visible);
@@ -9045,31 +9308,32 @@ function updateStageLyrics3D(dt) {
   var wallpaperShelfLyrics = wallpaperLyricLock && shouldDimWallpaperForShelf();
   if (wallpaperLyricLock) {
     layoutScale *= wallpaperShelfLyrics ? 0.60 : 0.84;
-    layoutX = clampRange(layoutX + (wallpaperShelfLyrics ? -1.34 : 0), -2.0, 2.0);
-    layoutY = clampRange(layoutY + (wallpaperShelfLyrics ? -0.04 : 0.08), -1.2, 1.35);
-    layoutZ = clampRange(layoutZ + (wallpaperShelfLyrics ? 1.02 : 1.15), -1.6, 1.6);
+    layoutX = clampRange(layoutX + (wallpaperShelfLyrics ? -1.34 : 0), LYRIC_OFFSET_X_MIN, LYRIC_OFFSET_X_MAX);
+    layoutY = clampRange(layoutY + (wallpaperShelfLyrics ? -0.04 : 0.08), LYRIC_OFFSET_Y_MIN, LYRIC_OFFSET_Y_MAX);
+    layoutZ = clampRange(layoutZ + (wallpaperShelfLyrics ? 1.02 : 1.15), LYRIC_OFFSET_Z_MIN, LYRIC_OFFSET_Z_MAX);
   } else if (!skullMouthLyrics && shelfLyricAvoid && fx.lyricCameraLock) {
     layoutScale *= 0.72;
-    layoutX = clampRange(layoutX - 1.36, -2.0, 2.0);
-    layoutY = clampRange(layoutY + 0.06, -1.2, 1.35);
-    layoutZ = clampRange(layoutZ + 0.72, -1.6, 1.6);
+    layoutX = clampRange(layoutX - 1.36, LYRIC_OFFSET_X_MIN, LYRIC_OFFSET_X_MAX);
+    layoutY = clampRange(layoutY + 0.06, LYRIC_OFFSET_Y_MIN, LYRIC_OFFSET_Y_MAX);
+    layoutZ = clampRange(layoutZ + 0.72, LYRIC_OFFSET_Z_MIN, LYRIC_OFFSET_Z_MAX);
   } else if (!skullMouthLyrics && shouldOffsetLyricsForShelfDetail()) {
     layoutScale *= normalShelfDetailOpen ? 0.56 : 0.70;
-    layoutX = clampRange(layoutX - (normalShelfDetailOpen ? 1.78 : 1.58), -2.0, 2.0);
-    layoutY = clampRange(layoutY + (normalShelfDetailOpen ? 0.18 : 0.08), -1.2, 1.35);
-    layoutZ = clampRange(layoutZ + 0.84, -1.6, 1.6);
+    layoutX = clampRange(layoutX - (normalShelfDetailOpen ? 1.78 : 1.58), LYRIC_OFFSET_X_MIN, LYRIC_OFFSET_X_MAX);
+    layoutY = clampRange(layoutY + (normalShelfDetailOpen ? 0.18 : 0.08), LYRIC_OFFSET_Y_MIN, LYRIC_OFFSET_Y_MAX);
+    layoutZ = clampRange(layoutZ + 0.84, LYRIC_OFFSET_Z_MIN, LYRIC_OFFSET_Z_MAX);
   }
   if (skullMouthLyrics) {
     layoutScale *= skullShelfDetailOpen ? 0.52 : (shelfLyricAvoid ? 0.58 : 0.66);
     if (shelfLyricAvoid && !skullShelfDetailOpen) {
-      layoutX = clampRange(layoutX - 0.36, -2.0, 2.0);
-      layoutY = clampRange(layoutY + 0.02, -1.2, 1.35);
-      layoutZ = clampRange(layoutZ + 0.18, -1.6, 1.6);
+      layoutX = clampRange(layoutX - 0.36, LYRIC_OFFSET_X_MIN, LYRIC_OFFSET_X_MAX);
+      layoutY = clampRange(layoutY + 0.02, LYRIC_OFFSET_Y_MIN, LYRIC_OFFSET_Y_MAX);
+      layoutZ = clampRange(layoutZ + 0.18, LYRIC_OFFSET_Z_MIN, LYRIC_OFFSET_Z_MAX);
     }
   }
   var lockBaseDistance = wallpaperShelfLyrics ? 5.58 : 4.85;
   var lockDistance = lockBaseDistance + layoutZ;
-  var cameraLockedLyrics = (fx.lyricCameraLock || wallpaperLyricLock) && camera;
+  var independentLyrics = !!fx.lyricIndependentMotion;
+  var cameraLockedLyrics = !independentLyrics && (fx.lyricCameraLock || wallpaperLyricLock) && camera;
   var skullLyricEdgeGuard = !!(fx && fx.preset === SKULL_PRESET_INDEX && (orbit.centerLocked || orbit.recentering));
   var lockFit = (cameraLockedLyrics || skullLyricEdgeGuard || skullMouthLyrics) ? lyricCameraLockFit(layoutScale, layoutX, layoutY, skullMouthLyrics ? Math.max(2.2, 4.4 + layoutZ) : lockDistance) : 1;
   if (skullMouthLyrics) lockFit = Math.min(lockFit, 1.12);
@@ -9544,18 +9808,15 @@ async function ensureAIDepthPipeline() {
   if (aiDepthBusy) return null;
   aiDepthBusy = true;
   try {
-    showAIDepthChip('加载 AI 深度模型 (首次需下载 50MB)…');
-    var mod = await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
-    mod.env.allowLocalModels = false;
-    if (mod.env.backends && mod.env.backends.onnx && mod.env.backends.onnx.wasm) mod.env.backends.onnx.wasm.numThreads = 1;
-    aiDepthPipeline = await mod.pipeline('depth-estimation', 'Xenova/depth-anything-small-hf');
-    aiDepthReady = true;
-    return aiDepthPipeline;
+    showAIDepthChip(AI_DEPTH_UNAVAILABLE_REASON);
+    aiDepthFailUntil = performance.now() + 300000;
+    return null;
   } catch (e) {
     console.warn('AI depth pipeline failed:', e);
     return null;
   } finally {
     aiDepthBusy = false;
+    setTimeout(hideAIDepthChip, 1800);
   }
 }
 
@@ -17020,7 +17281,11 @@ async function toggleLikeSong(song) {
   safeRenderQueuePanel('like-toggle-optimistic', { scrollCurrent: miniQueueOpen });
   refreshSearchResultActionStates();
   try {
-    var r = await apiJson('/api/song/like?id=' + encodeURIComponent(id) + '&like=' + encodeURIComponent(String(next)));
+    var r = await apiJson('/api/song/like', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: id, like: next })
+    });
     if (r && r.error) throw new Error(r.error);
     likedSongMap[id] = next;
     showToast(next ? '已加入红心喜欢' : '已取消红心');
@@ -17103,7 +17368,11 @@ async function createPlaylistFromCollect() {
   var name = input ? input.value.trim() : '';
   if (!name) { showToast('先输入歌单名称'); return; }
   try {
-    var r = await apiJson('/api/playlist/create?name=' + encodeURIComponent(name));
+    var r = await apiJson('/api/playlist/create', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: name })
+    });
     if (r && r.error) throw new Error(r.error);
     if (input) input.value = '';
     showToast('歌单已创建');
@@ -17983,10 +18252,24 @@ function setVolume(value, silent) {
   updateVolumeUi();
   if (!silent) showToast('音量 ' + Math.round(next * 100) + '%');
 }
-function adjustVolumeByKeyboard(delta) {
+function adjustVolume(delta, silent) {
   var step = Number(delta) || 0;
   if (!step) return;
-  setVolume(clampRange(targetVolume + step, 0, 1), false);
+  setVolume(clampRange(targetVolume + step, 0, 1), !!silent);
+}
+function adjustVolumeByKeyboard(delta) {
+  adjustVolume(delta, false);
+}
+function adjustVolumeByWheel(e) {
+  if (!e) return;
+  var rawDelta = Number(e.deltaY);
+  if (!isFinite(rawDelta) || rawDelta === 0) return;
+  var lines = e.deltaMode === 1 ? rawDelta : (e.deltaMode === 2 ? rawDelta * 6 : rawDelta / 40);
+  var direction = lines < 0 ? 1 : -1;
+  var steps = Math.max(1, Math.min(4, Math.round(Math.abs(lines))));
+  e.preventDefault();
+  e.stopPropagation();
+  adjustVolume(direction * steps * 0.02, false);
 }
 
 function toggleVolumePanel(e) {
@@ -18018,6 +18301,10 @@ function bindVolumeControls() {
   if (wrap) {
     wrap.addEventListener('mouseenter', keepVolumePanelOpen);
     wrap.addEventListener('mouseleave', closeVolumePanelSoon);
+    wrap.addEventListener('wheel', function(e){
+      keepVolumePanelOpen();
+      adjustVolumeByWheel(e);
+    }, { passive:false });
   }
   if (slider) {
     slider.addEventListener('input', function(){ setVolume(slider.value, true); });
@@ -20160,11 +20447,12 @@ function normalizeFxArchiveSnapshot(raw) {
     bloomStrength: archiveNumber(raw, 'bloomStrength', fxDefaults.bloomStrength, 0, 1.6),
     lyricGlowStrength: archiveNumber(raw, 'lyricGlowStrength', fxDefaults.lyricGlowStrength, 0, 0.85),
     lyricScale: archiveNumber(raw, 'lyricScale', fxDefaults.lyricScale, 0.35, 1.65),
-    lyricOffsetX: archiveNumber(raw, 'lyricOffsetX', fxDefaults.lyricOffsetX, -2.0, 2.0),
-    lyricOffsetY: archiveNumber(raw, 'lyricOffsetY', fxDefaults.lyricOffsetY, -1.2, 1.35),
-    lyricOffsetZ: archiveNumber(raw, 'lyricOffsetZ', fxDefaults.lyricOffsetZ, -1.6, 1.6),
+    lyricOffsetX: archiveNumber(raw, 'lyricOffsetX', fxDefaults.lyricOffsetX, LYRIC_OFFSET_X_MIN, LYRIC_OFFSET_X_MAX),
+    lyricOffsetY: archiveNumber(raw, 'lyricOffsetY', fxDefaults.lyricOffsetY, LYRIC_OFFSET_Y_MIN, LYRIC_OFFSET_Y_MAX),
+    lyricOffsetZ: archiveNumber(raw, 'lyricOffsetZ', fxDefaults.lyricOffsetZ, LYRIC_OFFSET_Z_MIN, LYRIC_OFFSET_Z_MAX),
     lyricTiltX: archiveNumber(raw, 'lyricTiltX', fxDefaults.lyricTiltX, -42, 42),
     lyricTiltY: archiveNumber(raw, 'lyricTiltY', fxDefaults.lyricTiltY, -42, 42),
+    lyricIndependentMotion: !!raw.lyricIndependentMotion,
     lyricCameraLock: !!raw.lyricCameraLock,
     lyricColorMode: raw.lyricColorMode === 'custom' ? 'custom' : 'auto',
     lyricColor: normalizeHexColor(raw.lyricColor || fxDefaults.lyricColor),
@@ -21486,6 +21774,8 @@ function updateFxInputs() {
   if (lyricGlowBeatToggle) lyricGlowBeatToggle.classList.toggle('on', fx.lyricGlowBeat);
   var lyricGlowParticlesToggle = document.getElementById('t-lyricGlowParticles');
   if (lyricGlowParticlesToggle) lyricGlowParticlesToggle.classList.toggle('on', fx.lyricGlowParticles);
+  var lyricIndependentMotionToggle = document.getElementById('t-lyricIndependentMotion');
+  if (lyricIndependentMotionToggle) lyricIndependentMotionToggle.classList.toggle('on', fx.lyricIndependentMotion === true);
   var lyricCameraLockToggle = document.getElementById('t-lyricCameraLock');
   if (lyricCameraLockToggle) lyricCameraLockToggle.classList.toggle('on', fx.lyricCameraLock);
   document.getElementById('t-bloom').classList.toggle('on', fx.bloom);
@@ -21719,6 +22009,7 @@ function ensureLyricPrimaryControls() {
     't-desktopLyricsClickThrough',
     't-desktopLyricsCinema',
     't-desktopLyricsHighlight',
+    't-lyricIndependentMotion',
     't-lyricCameraLock',
     't-lyricGlow',
     't-lyricGlowBeat',
@@ -22368,11 +22659,24 @@ function toggleFx(key) {
     return;
   }
   fx[key] = !fx[key];
+  if (key === 'lyricIndependentMotion' && fx[key]) {
+    fx.lyricCameraLock = false;
+    if (typeof resetStageLyricIndependentAnchor === 'function') resetStageLyricIndependentAnchor();
+    if (typeof ensureStageLyricIndependentAnchor === 'function') ensureStageLyricIndependentAnchor();
+  }
+  if (key === 'lyricCameraLock' && fx[key]) {
+    fx.lyricIndependentMotion = false;
+    if (typeof resetStageLyricIndependentAnchor === 'function') resetStageLyricIndependentAnchor();
+  }
   var toggleId = 't-' + (key === 'floatLayer' ? 'float' : key === 'aiDepth' ? 'aidepth' : key);
   var toggle = document.getElementById(toggleId);
   if (toggle) toggle.classList.toggle('on', fx[key]);
+  if (key === 'lyricIndependentMotion' || key === 'lyricCameraLock') {
+    var coupledToggle = document.getElementById('t-' + (key === 'lyricIndependentMotion' ? 'lyricCameraLock' : 'lyricIndependentMotion'));
+    if (coupledToggle) coupledToggle.classList.toggle('on', key === 'lyricIndependentMotion' ? fx.lyricCameraLock : fx.lyricIndependentMotion);
+  }
   syncFxUniforms();
-  if (key === 'lyricCameraLock' || key === 'lyricGlow' || key === 'lyricGlowBeat' || key === 'lyricGlowParticles' || key === 'bloom' || key === 'edge' || key === 'cinema' || key === 'desktopLyrics' || key === 'desktopLyricsClickThrough' || key === 'desktopLyricsCinema' || key === 'desktopLyricsHighlight' || key === 'wallpaperMode' || key === 'shelfShowPodcasts' || key === 'shelfMergeCollections' || key === 'liveBackgroundKeep') saveLyricLayout();
+  if (key === 'lyricIndependentMotion' || key === 'lyricCameraLock' || key === 'lyricGlow' || key === 'lyricGlowBeat' || key === 'lyricGlowParticles' || key === 'bloom' || key === 'edge' || key === 'cinema' || key === 'desktopLyrics' || key === 'desktopLyricsClickThrough' || key === 'desktopLyricsCinema' || key === 'desktopLyricsHighlight' || key === 'wallpaperMode' || key === 'shelfShowPodcasts' || key === 'shelfMergeCollections' || key === 'liveBackgroundKeep') saveLyricLayout();
   if (key === 'floatLayer') { if (fx.floatLayer) createFloatLayer(); else destroyFloatLayer(); }
   if (key === 'desktopLyrics') applyDesktopLyricsState(true);
   if (key === 'desktopLyricsClickThrough' || key === 'desktopLyricsCinema' || key === 'desktopLyricsHighlight') pushDesktopLyricsState(true);
@@ -22397,6 +22701,7 @@ function toggleFx(key) {
   if (key === 'lyricGlow') showToast(fx.lyricGlow ? '歌词溢光已开启' : '歌词溢光已关闭');
   if (key === 'lyricGlowBeat') showToast(fx.lyricGlowBeat ? '歌词溢光跟随鼓点' : '歌词溢光已脱离鼓点');
   if (key === 'lyricGlowParticles') showToast(fx.lyricGlowParticles ? '歌词光粒已开启' : '歌词光粒已关闭');
+  if (key === 'lyricIndependentMotion') showToast(fx.lyricIndependentMotion ? '歌词拖拽调节已开启' : '歌词拖拽调节已关闭');
   if (key === 'desktopLyrics') showToast(fx.desktopLyrics ? '桌面歌词已开启' : '桌面歌词已关闭');
   if (key === 'desktopLyricsClickThrough') showToast(fx.desktopLyricsClickThrough !== false ? '桌面歌词已锁定' : '桌面歌词可移动');
   if (key === 'desktopLyricsCinema') showToast(fx.desktopLyricsCinema !== false ? '桌面歌词电影震动已开启' : '桌面歌词电影震动已关闭，基础漂浮保留');
@@ -22405,7 +22710,7 @@ function toggleFx(key) {
   if (key === 'shelfShowPodcasts') showToast(fx.shelfShowPodcasts !== false ? '3D歌单架已显示播客歌单' : '3D歌单架已隐藏播客歌单');
   if (key === 'shelfMergeCollections') showToast(fx.shelfMergeCollections === true ? '我的歌单与收藏歌单已合并滚动' : '收藏歌单恢复滚到底切页');
   if (key === 'liveBackgroundKeep') showToast(fx.liveBackgroundKeep ? '直播后台保持已开启' : '直播后台保持已关闭');
-  if (key === 'lyricCameraLock') showToast(fx.lyricCameraLock ? '歌词已绑定镜头' : '歌词已恢复自由漂浮');
+  if (key === 'lyricCameraLock') showToast(fx.lyricCameraLock ? '歌词已绑定镜头' : '歌词已解除镜头绑定');
   if (key === 'bloom') showToast(fx.bloom ? '溢光已开启' : '溢光已关闭');
   if (key === 'edge') showToast(fx.edge ? '已开启轮廓高亮' : '已关闭轮廓高亮');
   if (key === 'cinema') showToast(fx.cinema ? '已开启电影镜头' : '已关闭电影镜头');
@@ -23785,7 +24090,7 @@ function openProviderLogin(provider) {
 }
 async function logoutActiveAccount() {
   if (activeAccountProvider === 'qq') {
-    try { await apiJson('/api/qq/logout'); } catch (e) {}
+    try { await apiJson('/api/qq/logout', { method: 'POST' }); } catch (e) {}
     try {
       if (window.desktopWindow && typeof window.desktopWindow.clearQQMusicLogin === 'function') {
         await window.desktopWindow.clearQQMusicLogin();
@@ -23805,7 +24110,7 @@ async function logoutActiveAccount() {
   doLogout();
 }
 async function doLogout() {
-  await apiJson('/api/logout');
+  await apiJson('/api/logout', { method: 'POST' });
   try {
     if (window.desktopWindow && typeof window.desktopWindow.clearNeteaseMusicLogin === 'function') {
       await window.desktopWindow.clearNeteaseMusicLogin();
@@ -24765,18 +25070,32 @@ var handLmLastSeen = 0;
 var pinchState = { active:false, lastX:0, lastY:0, lastT:0 };
 // 物理旋转: 给 particles 一个角速度, 每帧衰减
 var particleSpin = { vx: 0, vy: 0, damping: 0.90 };
+var particlePan = { targetX: 0, visualX: 0, vx: 0, damping: 0.88 };
 // 手势驱动的总旋转 (累计角度), 输出到 particles
 var gestureRotation = { x: 0, y: 0 };
 var gestureGrip = { value: 0, target: 0, openness: 1, lastState: 'open', pulse: 0 };
 var PARTICLE_POINTER_SPIN_X = 0.0032;
 var PARTICLE_POINTER_SPIN_Y = 0.0034;
+var PARTICLE_POINTER_PAN_X = 0.0036;
 var PARTICLE_HAND_SPIN_X = 4.15;
 var PARTICLE_HAND_SPIN_Y = 4.30;
 var PARTICLE_SPIN_MAX = 6.2;
+var PARTICLE_PAN_MAX = 1.78;
+var PARTICLE_PAN_VELOCITY_MAX = 3.8;
 
 function clampParticleSpinVelocity(v) {
   if (!isFinite(v)) return 0;
   return Math.max(-PARTICLE_SPIN_MAX, Math.min(PARTICLE_SPIN_MAX, v));
+}
+
+function clampParticlePanOffset(v) {
+  if (!isFinite(v)) return 0;
+  return Math.max(-PARTICLE_PAN_MAX, Math.min(PARTICLE_PAN_MAX, v));
+}
+
+function clampParticlePanVelocity(v) {
+  if (!isFinite(v)) return 0;
+  return Math.max(-PARTICLE_PAN_VELOCITY_MAX, Math.min(PARTICLE_PAN_VELOCITY_MAX, v));
 }
 
 function applyParticleSpinDrag(dx, dy, dt) {
@@ -24790,16 +25109,31 @@ function applyParticleSpinDrag(dx, dy, dt) {
   }
 }
 
+function applyParticlePanDrag(dx, dt) {
+  var panX = dx * PARTICLE_POINTER_PAN_X;
+  particlePan.targetX = clampParticlePanOffset(particlePan.targetX + panX);
+  if (dt > 0) {
+    particlePan.vx = clampParticlePanVelocity(panX / dt * 0.22);
+  }
+}
+
 function resetParticleRotationTarget(syncVisual) {
   gestureRotation.x = 0;
   gestureRotation.y = 0;
   particleSpin.vx = 0;
   particleSpin.vy = 0;
+  particlePan.targetX = 0;
+  particlePan.visualX = 0;
+  particlePan.vx = 0;
   if (syncVisual && particles) {
     particles.rotation.set(0, 0, 0);
+    particles.position.x = 0;
     if (bloomParticles) bloomParticles.rotation.set(0, 0, 0);
+    if (bloomParticles) bloomParticles.position.x = 0;
     if (floatGroup) floatGroup.rotation.set(0, 0, 0);
+    if (floatGroup) floatGroup.position.x = 0;
     if (backCoverGroup) backCoverGroup.rotation.set(0, 0, 0);
+    if (backCoverGroup) backCoverGroup.position.x = 0;
   }
 }
 
@@ -25133,6 +25467,16 @@ function tickGestureRotation(dt) {
   }
 }
 
+function tickParticlePan(dt) {
+  if (Math.abs(particlePan.vx) > 0.0001) {
+    particlePan.targetX = clampParticlePanOffset(particlePan.targetX + particlePan.vx * dt);
+  }
+  particlePan.vx *= Math.pow(particlePan.damping, dt * 60);
+  if (Math.abs(particlePan.vx) < 0.01) particlePan.vx = 0;
+  var settleTarget = orbit.centerLocked ? 0 : particlePan.targetX;
+  particlePan.visualX += (settleTarget - particlePan.visualX) * 0.085;
+}
+
 function showGestureHUD(label, progress, detail) {
   var hud = document.getElementById('gesture-hud');
   if (!hud) return;
@@ -25150,6 +25494,10 @@ function hideGestureCursor(){}  // stub: 兼容旧调用
 //  Resize / 快捷键
 // ============================================================
 function refreshMainRendererViewport(reason) {
+  document.documentElement.style.setProperty('--app-vw', Math.max(1, innerWidth) + 'px');
+  document.documentElement.style.setProperty('--app-vh', Math.max(1, innerHeight) + 'px');
+  document.body.classList.toggle('viewport-compact', innerWidth < 1220 || innerHeight < 760);
+  document.body.classList.toggle('viewport-split', innerWidth < 980);
   if (typeof camera !== 'undefined' && camera) {
     camera.aspect = Math.max(1, innerWidth) / Math.max(1, innerHeight);
     camera.updateProjectionMatrix();
@@ -25169,6 +25517,10 @@ window.addEventListener('resize', function(){
   scheduleMainRendererViewportRefresh('resize');
   if (desktopRuntimeState.fullscreen || desktopFullscreenActive || document.fullscreenElement || document.body.classList.contains('desktop-fullscreen')) layoutFullscreenDiyZone();
 });
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', function(){ scheduleMainRendererViewportRefresh('visual-viewport'); });
+  window.visualViewport.addEventListener('scroll', function(){ scheduleMainRendererViewportRefresh('visual-viewport'); });
+}
 document.addEventListener('keydown', function(e){
   if (isTypingTarget(e.target)) return;
   if (handleConfiguredLocalHotkey(e)) return;
@@ -26841,6 +27193,7 @@ function animate() {
 
   // v7.2 旋转 = 头部+眼球追踪 + 鼠标/手势拖动 + 惯性
   tickGestureRotation(dt);
+  tickParticlePan(dt);
   var skullPresetActive = fx && fx.preset === SKULL_PRESET_INDEX;
   particles.visible = !skullPresetActive;
   if (bloomParticles) bloomParticles.visible = !skullPresetActive && fx.bloom && fx.bloomStrength > 0.01;
@@ -26850,15 +27203,19 @@ function animate() {
   var targetRotX = orbit.centerLocked ? 0 : (headParallax.active ? -headParallax.y * 0.35 : 0) + gestureRotation.x;
   particles.rotation.y += (targetRotY - particles.rotation.y) * 0.055;
   particles.rotation.x += (targetRotX - particles.rotation.x) * 0.055;
+  particles.position.x += ((orbit.centerLocked ? 0 : particlePan.visualX) - particles.position.x) * 0.09;
   if (bloomParticles) {
     bloomParticles.rotation.copy(particles.rotation);
+    bloomParticles.position.x = particles.position.x;
   }
   // 同步给背面粒子层
   if (floatGroup) {
     floatGroup.rotation.copy(particles.rotation);
+    floatGroup.position.x = particles.position.x;
   }
   if (backCoverGroup) {
     backCoverGroup.rotation.copy(particles.rotation);
+    backCoverGroup.position.x = particles.position.x;
   }
   updateSkullParticleLayer(dt);
   updateStageLyrics3D(dt);

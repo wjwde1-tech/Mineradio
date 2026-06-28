@@ -36,6 +36,7 @@
 !include StdUtils.nsh
 !include nsDialogs.nsh
 !include WinMessages.nsh
+!include x64.nsh
 
 !define MINERADIO_INSTALL_MARKER ".mineradio-install-root"
 
@@ -66,6 +67,7 @@
     FileWrite $0 "appId=com.mineradio.desktop$\r$\n"
     FileClose $0
   ${EndIf}
+  Call MineradioHardenInstallAcl
 !macroend
 
 !macro customRemoveFiles
@@ -215,6 +217,16 @@ Function MineradioTintCommonControls
       SetCtlColors $1 "4B5263" "FFFFFF"
     ${EndIf}
   ${EndIf}
+FunctionEnd
+
+Function MineradioHardenInstallAcl
+  ${If} $INSTDIR == ""
+    Return
+  ${EndIf}
+  ${DisableX64FSRedirection}
+  nsExec::ExecToLog '"$SYSDIR\icacls.exe" "$INSTDIR" /remove:g "*S-1-5-11" /T /C'
+  nsExec::ExecToLog '"$SYSDIR\icacls.exe" "$INSTDIR" /grant:r "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)F" "*S-1-5-32-545:(OI)(CI)RX" /T /C'
+  ${EnableX64FSRedirection}
 FunctionEnd
 
 Function MineradioUsePreferredInstallDir

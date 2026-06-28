@@ -40,6 +40,36 @@ function resolveRcedit(projectDir) {
   return hit;
 }
 
+function assertContains(filePath, needle, message) {
+  const text = fs.readFileSync(filePath, 'utf8');
+  if (!text.includes(needle)) {
+    throw new Error(`${message}: ${filePath}`);
+  }
+  return text;
+}
+
+function assertNotContains(filePath, needle, message) {
+  const text = fs.readFileSync(filePath, 'utf8');
+  if (text.includes(needle)) {
+    throw new Error(`${message}: ${filePath}`);
+  }
+  return text;
+}
+
+function verifyPackagedSecurityBoundaries(appOutDir) {
+  const appRoot = path.join(appOutDir, 'resources', 'app');
+  const mainPath = path.join(appRoot, 'desktop', 'main.js');
+  const serverPath = path.join(appRoot, 'server.js');
+  const indexPath = path.join(appRoot, 'public', 'index.html');
+
+  assertContains(mainPath, "sandbox: true", 'Packaged desktop windows must keep Chromium sandbox enabled');
+  assertContains(mainPath, "attachTrustedNavigationGuards(mainWindow, port);", 'Packaged main window must guard in-app navigation');
+  assertContains(serverPath, "const HOST = process.env.HOST || '127.0.0.1';", 'Packaged server must default to localhost only');
+  assertContains(serverPath, "throw updateError('UPDATE_DIGEST_MISSING', 'Update digest is required');", 'Packaged installer download must require update digests');
+  assertContains(serverPath, "Content-Security-Policy", 'Packaged server must emit CSP and security headers');
+  assertNotContains(indexPath, "import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2')", 'Packaged renderer must not execute remote AI model scripts');
+}
+
 module.exports = async function afterPack(context) {
   if (context.electronPlatformName !== 'win32') return;
 
@@ -63,4 +93,7 @@ module.exports = async function afterPack(context) {
     '--set-file-version', version,
     '--set-product-version', version
   ], { stdio: 'inherit' });
+
+  console.log('  • verifying Mineradio packaged security boundaries');
+  verifyPackagedSecurityBoundaries(context.appOutDir);
 };
